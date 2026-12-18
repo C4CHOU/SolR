@@ -32,7 +32,7 @@ jobs:
             --add-data "iconeV2.ico;." `
             --collect-all customtkinter `
             --name "SolR" `
-            SolR.py
+            App.py
 
       - name: Préparer l'archive SolR_Windows.zip
         uses: actions/upload-artifact@v4
