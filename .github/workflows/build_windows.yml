@@ -1,0 +1,41 @@
+name: Build SolR Windows (Orange)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Récupérer les fichiers du dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installer les bibliothèques requises
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller customtkinter numpy sympy matplotlib pillow
+
+      - name: Compiler SolR.exe (Windows Orange)
+        run: |
+          pyinstaller --noconsole --onedir `
+            --icon="iconeV2.ico" `
+            --add-data "orange.json;." `
+            --add-data "logo.png;." `
+            --add-data "iconeV2.ico;." `
+            --collect-all customtkinter `
+            --name "SolR" `
+            SolR.py
+
+      - name: Préparer l'archive SolR_Windows.zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: SolR_Windows
+          path: dist/SolR
