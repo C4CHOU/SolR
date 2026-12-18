@@ -1,0 +1,40 @@
+name: Build Mac App
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+
+    steps:
+      - name: Récupérer les fichiers du dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installer les bibliothèques requises
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller customtkinter numpy sympy matplotlib pillow
+
+      - name: Compiler l'application Mac (.app)
+        run: |
+          pyinstaller --noconsole --onedir \
+            --add-data "blanc.json:." \
+            --add-data "logo_blanc.png:." \
+            --add-data "iconeV2.ico:." \
+            --collect-all customtkinter \
+            --name "Simulateur_Robot_4Axes" \
+            SolR.py
+
+      - name: Préparer l'archive ZIP Mac
+        uses: actions/upload-artifact@v4
+        with:
+          name: Simulateur_Robot_4Axes_Mac
+          path: dist/Simulateur_Robot_4Axes.app
