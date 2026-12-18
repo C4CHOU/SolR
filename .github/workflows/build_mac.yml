@@ -23,18 +23,23 @@ jobs:
           python -m pip install --upgrade pip
           pip install pyinstaller customtkinter numpy sympy matplotlib pillow
 
+      - name: Convertir l'icône en .icns pour Mac
+        run: |
+          python -c "from PIL import Image; Image.open('iconeV2.ico').save('iconeV2.icns', format='ICNS')"
+
       - name: Compiler l'application Mac (.app)
         run: |
           pyinstaller --noconsole --onedir \
+            --icon="iconeV2.icns" \
             --add-data "blanc.json:." \
             --add-data "logo_blanc.png:." \
             --add-data "iconeV2.ico:." \
             --collect-all customtkinter \
-            --name "Simulateur_Robot_4Axes" \
+            --name "SolR" \
             SolR.py
 
       - name: Préparer l'archive ZIP Mac
         uses: actions/upload-artifact@v4
         with:
-          name: Simulateur_Robot_4Axes_Mac
-          path: dist/Simulateur_Robot_4Axes.app
+          name: SolR
+          path: dist/SolR.app
